@@ -1,0 +1,69 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Productos</h2>
+    <div class="btn-group">
+      <button type="button" class="btn btn--secondary" (click)="exportarExcel()" [disabled]="filteredProducts().length === 0">Exportar Excel</button>
+      <a routerLink="/products/create" class="btn btn--primary">Nuevo producto</a>
+    </div>
+  </div>
+
+  <section class="section card">
+    @if (loading()) {
+      <p class="msg-loading">Cargando productos…</p>
+    } @else if (error()) {
+      <p class="msg-error">Error al cargar productos: {{ error() }}</p>
+      <div class="btn-group">
+        <a routerLink="/products" class="btn btn--secondary">Reintentar</a>
+      </div>
+    } @else if (products().length === 0) {
+      <p class="table__empty">No hay productos. Cree uno para comenzar.</p>
+      <div class="btn-group">
+        <a routerLink="/products/create" class="btn btn--primary">Nuevo producto</a>
+      </div>
+    } @else {
+      <div class="search-bar">
+        <input
+          class="form__input search-bar__input"
+          type="search"
+          placeholder="Buscar…"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+        />
+      </div>
+
+      @if (filteredProducts().length > 0) {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Moneda</th>
+                <th>Factura con IVA</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (product of filteredProducts(); track product.IdProducto) {
+                <tr>
+                  <td>{{ product.IdProducto }}</td>
+                  <td>{{ product.NombreProducto }}</td>
+                  <td>{{ product.Moneda }}</td>
+                  <td>{{ product.FacturaConIVA ? 'Sí' : 'No' }}</td>
+                  <td>
+                    <app-row-menu [actions]="[
+                      { label: 'Editar',   routerLink: ['/products/edit',   product.IdProducto] },
+                      { label: 'Eliminar', routerLink: ['/products/delete', product.IdProducto] }
+                    ]" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="table__empty">Sin resultados para "{{ searchText() }}"</p>
+      }
+    }
+  </section>
+</div>

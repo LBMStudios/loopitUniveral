@@ -1,0 +1,44 @@
+@if (validActions.length > 0) {
+  <div class="row-menu">
+    <button
+      #trigger
+      type="button"
+      class="row-menu__trigger"
+      (click)="toggle()"
+      [attr.aria-expanded]="isOpen"
+      aria-haspopup="menu"
+      aria-label="Acciones"
+    >
+      <!-- Tres puntos verticales (kebab) -->
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <circle cx="12" cy="5" r="2"/>
+        <circle cx="12" cy="12" r="2"/>
+        <circle cx="12" cy="19" r="2"/>
+      </svg>
+    </button>
+
+    @if (isOpen) {
+      <div class="row-menu__dropdown" [style]="dropdownStyle" role="menu">
+        @for (action of validActions; track action.label) {
+          @if (action.routerLink) {
+            <a
+              [routerLink]="action.routerLink"
+              class="row-menu__item"
+              [class.row-menu__item--danger]="action.danger"
+              role="menuitem"
+              (click)="close()"
+            >{{ action.label }}</a>
+          } @else {
+            <button
+              type="button"
+              class="row-menu__item"
+              [class.row-menu__item--danger]="action.danger"
+              role="menuitem"
+              (click)="runAction(action)"
+            >{{ action.label }}</button>
+          }
+        }
+      </div>
+    }
+  </div>
+}

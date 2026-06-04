@@ -1,0 +1,37 @@
+[package]
+name = "conexa"
+version = "0.1.0"
+description = "Conexa — Gestión de débitos automáticos"
+authors = ["Conexa"]
+edition = "2021"
+
+[lib]
+name = "conexa_lib"
+crate-type = ["lib", "cdylib", "staticlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri              = { version = "2", features = [] }
+tauri-plugin-fs     = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-shell  = "2"
+serde       = { version = "1", features = ["derive"] }
+serde_json  = "1"
+rusqlite    = { version = "0.32", features = ["bundled"] }
+bcrypt      = "0.15"
+thiserror   = "1"
+chrono      = { version = "0.4", features = ["serde"] }
+rust_xlsxwriter = "0.79"
+base64      = "0.22"
+aes-gcm     = "0.10"
+hmac        = "0.12"
+sha2        = "0.10"
+
+[profile.release]
+panic        = "abort"
+codegen-units = 1
+lto          = true
+opt-level    = "s"
+strip        = true

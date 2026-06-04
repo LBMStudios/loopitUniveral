@@ -1,0 +1,49 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">{{ isEnable ? 'Habilitar usuario' : 'Deshabilitar usuario' }}</h2>
+    <a routerLink="/usuarios" class="btn btn--ghost">Volver al listado</a>
+  </div>
+
+  <section class="section card">
+    @if (loading) {
+      <p class="msg-loading">Cargando…</p>
+    } @else if (error && !usuario) {
+      <p class="msg-error">{{ error }}</p>
+      <div class="btn-group">
+        <a routerLink="/usuarios" class="btn btn--secondary">Volver al listado</a>
+      </div>
+    } @else if (usuario) {
+      <p>
+        {{ isEnable ? '¿Desea habilitar este usuario?' : '¿Está seguro de deshabilitar este usuario? No se eliminarán los datos.' }}
+      </p>
+      <div class="dl-detail">
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">ID</span>
+          <span class="dl-detail__value">{{ usuario.IdUsuario }}</span>
+        </div>
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">Username</span>
+          <span class="dl-detail__value">{{ usuario.Username }}</span>
+        </div>
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">Nombre Completo</span>
+          <span class="dl-detail__value">{{ usuario.NombreCompleto }}</span>
+        </div>
+      </div>
+      @if (error) {
+        <p class="form__error form__error--block">{{ error }}</p>
+      }
+      <div class="form__actions">
+        <button
+          type="button"
+          class="btn btn--danger"
+          (click)="confirm()"
+          [disabled]="saving"
+        >
+          {{ saving ? 'Guardando…' : (isEnable ? 'Habilitar' : 'Deshabilitar') }}
+        </button>
+        <a routerLink="/usuarios" class="btn btn--secondary">Cancelar</a>
+      </div>
+    }
+  </section>
+</div>

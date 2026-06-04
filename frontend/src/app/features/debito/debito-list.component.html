@@ -1,0 +1,98 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Debitos</h2>
+    <div class="btn-group">
+      <button type="button" class="btn btn--secondary" (click)="exportarExcel()" [disabled]="filteredDebitos().length === 0">Exportar Excel</button>
+    </div>
+  </div>
+
+  <section class="section card">
+    <div class="search-bar">
+      <input
+        class="form__input search-bar__input"
+        type="search"
+        placeholder="Buscar…"
+        [ngModel]="searchText()"
+        (ngModelChange)="searchText.set($event)"
+      />
+    </div>
+    <div class="filters">
+      <div class="filters__field">
+        <label class="filters__label">Estado</label>
+        <select class="form__select" [(ngModel)]="filtroEstado" (change)="aplicarFiltros()">
+          <option value="">Todos</option>
+          @for (e of estadosDebito; track e.value) {
+            <option [value]="e.value">{{ e.label }}</option>
+          }
+        </select>
+      </div>
+      <div class="filters__field">
+        <label class="filters__label">Período</label>
+        <input class="form__input" type="month" [(ngModel)]="filtroAnioMes" (change)="aplicarFiltros()" />
+      </div>
+      <div class="filters__field">
+        <label class="filters__label">Contrato ID</label>
+        <input class="form__input" type="number" [(ngModel)]="filtroIdContrato" (change)="aplicarFiltros()" placeholder="ID" />
+      </div>
+      <div class="filters__actions">
+        <button type="button" class="btn btn--ghost" (click)="limpiarFiltros()">Limpiar</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="section card">
+    @if (loading()) {
+      <p class="msg-loading">Cargando debitos...</p>
+    } @else if (error()) {
+      <p class="msg-error">Error al cargar: {{ error() }}</p>
+      <div class="btn-group">
+        <button class="btn btn--secondary" (click)="aplicarFiltros()">Reintentar</button>
+      </div>
+    } @else if (debitos().length === 0) {
+      <p class="table__empty">No hay debitos.</p>
+    } @else if (filteredDebitos().length > 0) {
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Contrato</th>
+              <th>Cliente</th>
+              <th>Sello</th>
+              <th>Tarjeta</th>
+              <th>Periodo</th>
+              <th>Cuota</th>
+              <th>Monto</th>
+              <th>Estado</th>
+              <th>Envio</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (d of filteredDebitos(); track d.IdDebito) {
+              <tr [class.row--anulado]="d.Estado === 'Anulado'">
+                <td>{{ d.IdDebito }}</td>
+                <td>#{{ d.IdContrato }}</td>
+                <td>{{ d.ClienteNombre }}</td>
+                <td><app-card-brand [brand]="d.SelloNombre" /></td>
+                <td>****{{ d.Ultimos4Digitos }}</td>
+                <td>{{ d.AnioMes }}</td>
+                <td>{{ d.NumeroCuota }}/{{ d.CuotasTotales }}</td>
+                <td class="text-right">{{ d.Monto | number:'1.2-2' }} {{ d.Moneda }}</td>
+                <td>
+                  <span class="badge" [ngClass]="getEstadoBadgeClass(d.Estado)">{{ d.Estado }}</span>
+                </td>
+                <td>{{ d.IdArchivoEnvio ? '#' + d.IdArchivoEnvio : '—' }}</td>
+                <td>
+                  <app-row-menu [actions]="debitoActions(d)" />
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="table__empty">Sin resultados para "{{ searchText() }}"</p>
+    }
+  </section>
+</div>

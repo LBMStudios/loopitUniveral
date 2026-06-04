@@ -1,0 +1,157 @@
+@use 'variables' as *;
+
+// --- A11y ---
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+// --- Messages ---
+.msg-error {
+  padding: $spacing-3;
+  font-size: $font-size-sm;
+  color: $color-error;
+  font-weight: $font-weight-medium;
+  background-color: $color-error-bg;
+  border: $border-width solid $color-error;
+  border-radius: $radius-md;
+}
+
+.msg-loading {
+  padding: $spacing-4;
+  text-align: center;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+.msg-error + .btn-group,
+.table__empty + .btn-group {
+  margin-top: $spacing-3;
+}
+
+// --- Definition list (e.g. delete confirmation) ---
+.dl-detail {
+  margin: $spacing-4 0;
+  padding: $spacing-4;
+  background-color: $color-neutral-50;
+  border-radius: $radius-md;
+  border: $border-width solid $border-color;
+}
+
+.dl-detail__row {
+  display: flex;
+  padding: $spacing-2 0;
+  border-bottom: 1px solid $border-color;
+  gap: $spacing-3;
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.dl-detail__term {
+  flex: 0 0 8rem;
+  font-weight: $font-weight-medium;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+.dl-detail__value {
+  flex: 1;
+  color: $color-text;
+}
+
+.dl-detail--compact {
+  margin: $spacing-2 0;
+  padding: $spacing-3;
+}
+
+// --- Preview box (cuotas preview) ---
+.preview-box {
+  margin: $spacing-3 0;
+  padding: $spacing-3;
+  background-color: $color-primary-muted;
+  border-radius: $radius-md;
+  border: $border-width solid $color-primary;
+}
+
+.preview-box__title {
+  margin: 0 0 $spacing-2;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-semibold;
+  color: $color-primary;
+}
+
+.preview-box__row {
+  display: flex;
+  gap: $spacing-2;
+  padding: $spacing-1 0;
+  font-size: $font-size-sm;
+}
+
+.preview-box__label {
+  color: $color-text-muted;
+}
+
+.preview-box__value {
+  font-weight: $font-weight-medium;
+  color: $color-text;
+}
+
+// --- Alert ---
+.alert {
+  padding: $spacing-3;
+  border-radius: $radius-md;
+  font-size: $font-size-sm;
+}
+
+.alert--warning {
+  background-color: #fef3c7;
+  border: $border-width solid #f59e0b;
+  color: #92400e;
+}
+
+// --- Dialog overlay ---
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: rgba(0, 0, 0, 0.4);
+  z-index: 1000;
+}
+
+.dialog {
+  background: $color-surface;
+  border-radius: $radius-lg;
+  padding: $spacing-4;
+  max-width: 420px;
+  width: 90%;
+  box-shadow: $shadow-md;
+}
+
+.dialog__title {
+  margin: 0 0 $spacing-2;
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+}
+
+.dialog__body {
+  margin: 0 0 $spacing-4;
+  font-size: $font-size-sm;
+  color: $color-text-muted;
+}
+
+.dialog__actions {
+  display: flex;
+  gap: $spacing-2;
+  justify-content: flex-end;
+}

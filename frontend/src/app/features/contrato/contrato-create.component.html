@@ -1,0 +1,229 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Nuevo contrato de débito</h2>
+    <a routerLink="/contratos" class="btn btn--ghost">Volver al listado</a>
+  </div>
+
+  <section class="section card">
+    <form class="form form--wide" [formGroup]="form" (ngSubmit)="onSubmit()">
+
+      <!-- ── Cliente ───────────────────────────────────────────────────────── -->
+      <div class="form-section">
+        <h3 class="form-section__title">Datos del cliente</h3>
+        <div class="form-row form-row__full">
+          <div class="form__field">
+            <label class="form__label" for="nombreRazonSocial">Nombre / Razón social</label>
+            <input id="nombreRazonSocial" class="form__input" formControlName="NombreRazonSocial" type="text" placeholder="Nombre completo o razón social" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form__field">
+            <label class="form__label" for="tipoDocumento">Tipo de documento</label>
+            <select id="tipoDocumento" class="form__select" formControlName="TipoDocumento">
+              <option value="CI">CI</option>
+              <option value="RUT">RUT</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="form__field">
+            <label class="form__label" for="numeroDocumento">Número de documento</label>
+            <input id="numeroDocumento" class="form__input" formControlName="NumeroDocumento" type="text" placeholder="Ej: 12345678" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form__field">
+            <label class="form__label" for="email">Email</label>
+            <input id="email" class="form__input" formControlName="Email" type="email" placeholder="correo@ejemplo.com" />
+          </div>
+          <div class="form__field">
+            <label class="form__label" for="telefono">Teléfono</label>
+            <input id="telefono" class="form__input" formControlName="Telefono" type="text" placeholder="Opcional" />
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Tarjeta ───────────────────────────────────────────────────────── -->
+      <div class="form-section">
+        <h3 class="form-section__title">Datos de la tarjeta</h3>
+        <div class="form-row">
+          <div class="form__field">
+            <label class="form__label" for="sello">Sello</label>
+            <select id="sello" class="form__select" formControlName="IdSello">
+              <option [ngValue]="null">Seleccione un sello</option>
+              @for (s of sellos(); track s.IdSello) {
+                <option [ngValue]="s.IdSello">{{ s.Nombre }}</option>
+              }
+            </select>
+          </div>
+          <div class="form__field">
+            <label class="form__label" for="ultimos4Digitos">Últimos 4 dígitos</label>
+            <input id="ultimos4Digitos" class="form__input" formControlName="Ultimos4Digitos" type="text" maxlength="4" placeholder="1234" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form__field">
+            <label class="form__label" for="fechaVencimiento">Fecha de vencimiento</label>
+            <input id="fechaVencimiento" class="form__input" formControlName="FechaVencimiento" type="date" />
+          </div>
+          <div></div>
+        </div>
+      </div>
+
+      <!-- ── Contrato ──────────────────────────────────────────────────────── -->
+      <div class="form-section">
+        <h3 class="form-section__title">Datos del contrato</h3>
+        <div class="form-row">
+          <div class="form__field">
+            <label class="form__label" for="moneda">Moneda</label>
+            <select id="moneda" class="form__select" formControlName="Moneda">
+              <option value="USD">USD</option>
+              <option value="UYU">UYU</option>
+            </select>
+          </div>
+          <div class="form__field">
+            <label class="form__label" for="cantidadCuotas">Cantidad de cuotas</label>
+            <input id="cantidadCuotas" class="form__input" formControlName="CantidadCuotas" type="number" min="1" step="1" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form__field">
+            <label class="form__label" for="vigenciaDesde">Vigencia desde</label>
+            <input id="vigenciaDesde" class="form__input" formControlName="VigenciaDesde" type="date" />
+          </div>
+          <div class="form__field">
+            <label class="form__label form__label--checkbox">
+              <input class="form__checkbox" formControlName="Activo" type="checkbox" />
+              Activo
+            </label>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form__field">
+            <label class="form__label" for="nroSocio">Nro. Socio</label>
+            <input id="nroSocio" class="form__input" formControlName="NroSocio" type="text" placeholder="Opcional" />
+          </div>
+          <div class="form__field">
+            <label class="form__label" for="vendedora">Vendedora</label>
+            <input id="vendedora" class="form__input" formControlName="Vendedora" type="text" placeholder="Opcional" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form__field">
+            <label class="form__label form__label--checkbox">
+              <input class="form__checkbox" formControlName="MultiVoucher" type="checkbox" />
+              Multi Voucher
+            </label>
+          </div>
+          <div></div>
+        </div>
+        <div class="form-row form-row__full">
+          <div class="form__field">
+            <label class="form__label" for="comentario">Comentario</label>
+            <textarea id="comentario" class="form__input" formControlName="Comentario" rows="3" placeholder="Opcional"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Líneas ────────────────────────────────────────────────────────── -->
+      <div class="form-section">
+        <h3 class="form-section__title">
+          @if (isMultiVoucher) { Líneas del contrato } @else { Producto }
+        </h3>
+
+        @if (isMultiVoucher) {
+          <!-- Grilla multi-voucher -->
+          <div class="table-wrapper lineas-table">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Voucher</th>
+                  <th>Producto</th>
+                  <th>Importe</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody formArrayName="lineas">
+                @for (linea of lineas.controls; track linea) {
+                  <tr [formGroupName]="lineas.controls.indexOf(linea)">
+                    <td><input class="form__input" formControlName="Voucher" type="text" placeholder="Ej: T0001" /></td>
+                    <td>
+                      <select class="form__select" formControlName="IdProducto">
+                        <option [ngValue]="null">Seleccione</option>
+                        @for (p of products(); track p.IdProducto) {
+                          <option [ngValue]="p.IdProducto">{{ p.NombreProducto }}</option>
+                        }
+                      </select>
+                    </td>
+                    <td><input class="form__input text-right" formControlName="Importe" type="number" step="0.01" min="0.01" placeholder="0.00" /></td>
+                    <td>
+                      <button type="button" class="btn btn--ghost btn--sm" (click)="eliminarLinea(linea)" [disabled]="lineas.length === 1">Eliminar</button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <button type="button" class="btn btn--secondary btn--sm lineas-add" (click)="agregarLinea()">+ Agregar línea</button>
+
+        } @else {
+          <!-- Vista simple (una sola línea) -->
+          <div formArrayName="lineas">
+            <div [formGroupName]="0" class="form-row">
+              <div class="form__field">
+                <label class="form__label">Voucher</label>
+                <input class="form__input" formControlName="Voucher" type="text" placeholder="Ej: V-10001" />
+              </div>
+              <div class="form__field">
+                <label class="form__label">Producto</label>
+                <select class="form__select" formControlName="IdProducto">
+                  <option [ngValue]="null">Seleccione un producto</option>
+                  @for (p of products(); track p.IdProducto) {
+                    <option [ngValue]="p.IdProducto">{{ p.NombreProducto }} ({{ p.Moneda }})</option>
+                  }
+                </select>
+              </div>
+              <div class="form__field">
+                <label class="form__label">Importe</label>
+                <input class="form__input" formControlName="Importe" type="number" step="0.01" min="0.01" placeholder="0.00" />
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Preview monto total -->
+        @if (montoTotal > 0) {
+          <div class="preview-box">
+            <div class="preview-box__row">
+              <span class="preview-box__label">Monto total:</span>
+              <span class="preview-box__value">{{ montoTotal | number:'1.2-2' }} {{ form.get('Moneda')?.value }}</span>
+            </div>
+            @if (montoPorCuota !== null && vigenciaHastaPreview) {
+              <div class="preview-box__row">
+                <span class="preview-box__label">Por cuota:</span>
+                <span class="preview-box__value">{{ montoPorCuota | number:'1.2-2' }}</span>
+              </div>
+              @if (montoUltimaCuota !== montoPorCuota) {
+                <div class="preview-box__row">
+                  <span class="preview-box__label">Última cuota:</span>
+                  <span class="preview-box__value">{{ montoUltimaCuota | number:'1.2-2' }}</span>
+                </div>
+              }
+              <div class="preview-box__row">
+                <span class="preview-box__label">Vigencia hasta:</span>
+                <span class="preview-box__value">{{ vigenciaHastaPreview }}</span>
+              </div>
+            }
+          </div>
+        }
+      </div>
+
+      @if (error) {
+        <p class="form__error form__error--block">{{ error }}</p>
+      }
+      <div class="form__actions">
+        <button type="submit" class="btn btn--primary">Crear</button>
+        <a routerLink="/contratos" class="btn btn--secondary">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</div>

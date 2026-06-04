@@ -1,0 +1,21 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Eliminar sello</h2>
+    <a routerLink="/sellos" class="btn btn--ghost">Volver al listado</a>
+  </div>
+
+  <section class="section card">
+    @if (loading) {
+      <p class="msg-loading">Cargando…</p>
+    } @else {
+      <p>¿Desea eliminar el sello <strong>{{ selloName }}</strong>?</p>
+      @if (error) {
+        <p class="form__error">{{ error }}</p>
+      }
+      <div class="form__actions">
+        <button class="btn btn--danger" (click)="confirmDelete()">Eliminar</button>
+        <a routerLink="/sellos" class="btn btn--secondary">Cancelar</a>
+      </div>
+    }
+  </section>
+</div>

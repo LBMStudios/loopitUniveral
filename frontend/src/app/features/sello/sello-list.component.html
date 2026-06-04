@@ -1,0 +1,79 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Sellos</h2>
+    <div class="btn-group">
+      <button type="button" class="btn btn--secondary" (click)="exportarExcel()" [disabled]="filteredSellos().length === 0">Exportar Excel</button>
+      <a routerLink="/sellos/create" class="btn btn--primary">Nuevo sello</a>
+    </div>
+  </div>
+
+  <section class="section card">
+    @if (loading()) {
+      <p class="msg-loading">Cargando sellos…</p>
+    } @else if (error()) {
+      <p class="msg-error">Error al cargar sellos: {{ error() }}</p>
+      <div class="btn-group">
+        <a routerLink="/sellos" class="btn btn--secondary">Reintentar</a>
+      </div>
+    } @else if (sellos().length === 0) {
+      <p class="table__empty">No hay sellos. Cree uno para comenzar.</p>
+      <div class="btn-group">
+        <a routerLink="/sellos/create" class="btn btn--primary">Nuevo sello</a>
+      </div>
+    } @else {
+      <div class="search-bar">
+        <input
+          class="form__input search-bar__input"
+          type="search"
+          placeholder="Buscar…"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+        />
+      </div>
+
+      @if (filteredSellos().length > 0) {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th></th>
+                <th>Cód. Pesos</th>
+                <th>Cód. Dólares</th>
+                <th>Empresa</th>
+                <th>Sucursal</th>
+                <th>Día Corte</th>
+                <th>Día Envío</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of filteredSellos(); track s.IdSello) {
+                <tr>
+                  <td>{{ s.IdSello }}</td>
+                  <td>{{ s.Nombre }}</td>
+                  <td><app-card-brand [brand]="s.Nombre" /></td>
+                  <td>{{ s.CodPesos ?? '—' }}</td>
+                  <td>{{ s.CodDolares ?? '—' }}</td>
+                  <td>{{ s.CodEmpresa ?? '—' }}</td>
+                  <td>{{ s.CodSucursal ?? '—' }}</td>
+                  <td>{{ s.DiaCorte ?? '—' }}</td>
+                  <td>{{ s.DiaEnvioTxt ?? '—' }}</td>
+                  <td>
+                    <app-row-menu [actions]="[
+                      { label: 'Editar',   routerLink: ['/sellos/edit',   s.IdSello] },
+                      { label: 'Eliminar', routerLink: ['/sellos/delete', s.IdSello] }
+                    ]" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="table__empty">Sin resultados para "{{ searchText() }}"</p>
+      }
+    }
+  </section>
+</div>

@@ -1,0 +1,71 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Usuarios</h2>
+    <div class="btn-group">
+      <button type="button" class="btn btn--secondary" (click)="exportarExcel()" [disabled]="filteredUsuarios().length === 0">Exportar Excel</button>
+      <a routerLink="/usuarios/create" class="btn btn--primary">Nuevo usuario</a>
+    </div>
+  </div>
+
+  <section class="section card">
+    @if (loading()) {
+      <p class="msg-loading">Cargando usuarios…</p>
+    } @else if (error()) {
+      <p class="msg-error">Error al cargar usuarios: {{ error() }}</p>
+      <div class="btn-group">
+        <a routerLink="/usuarios" class="btn btn--secondary">Reintentar</a>
+      </div>
+    } @else if (usuarios().length === 0) {
+      <p class="table__empty">No hay usuarios. Cree uno para comenzar.</p>
+      <div class="btn-group">
+        <a routerLink="/usuarios/create" class="btn btn--primary">Nuevo usuario</a>
+      </div>
+    } @else {
+      <div class="search-bar">
+        <input
+          class="form__input search-bar__input"
+          type="search"
+          placeholder="Buscar…"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+        />
+      </div>
+
+      @if (filteredUsuarios().length > 0) {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Usuario</th>
+                <th>Nombre Completo</th>
+                <th>Activo</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of filteredUsuarios(); track u.IdUsuario) {
+                <tr>
+                  <td>{{ u.IdUsuario }}</td>
+                  <td>{{ u.Username }}</td>
+                  <td>{{ u.NombreCompleto }}</td>
+                  <td>{{ u.Activo ? 'Sí' : 'No' }}</td>
+                  <td>
+                    <app-row-menu [actions]="[
+                      { label: 'Editar', routerLink: ['/usuarios/edit', u.IdUsuario] },
+                      u.Activo
+                        ? { label: 'Deshabilitar', routerLink: ['/usuarios/disable', u.IdUsuario] }
+                        : { label: 'Habilitar',    routerLink: ['/usuarios/enable',  u.IdUsuario] }
+                    ]" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="table__empty">Sin resultados para "{{ searchText() }}"</p>
+      }
+    }
+  </section>
+</div>

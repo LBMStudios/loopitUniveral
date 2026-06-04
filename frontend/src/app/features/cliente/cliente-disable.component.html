@@ -1,0 +1,35 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">{{ isEnable ? 'Activar' : 'Desactivar' }} cliente</h2>
+    <a routerLink="/clientes-tarjetas" class="btn btn--ghost">Volver</a>
+  </div>
+
+  <section class="section card">
+    @if (loading) {
+      <p class="msg-loading">Cargando…</p>
+    } @else if (error && !cliente) {
+      <p class="msg-error">{{ error }}</p>
+    } @else if (cliente) {
+      <p>
+        ¿Desea <strong>{{ isEnable ? 'activar' : 'desactivar' }}</strong> al cliente
+        <strong>{{ cliente.NombreRazonSocial }}</strong>?
+      </p>
+      @if (error) {
+        <p class="form__error form__error--block">{{ error }}</p>
+      }
+      <div class="form__actions">
+        <button
+          type="button"
+          class="btn"
+          [class.btn--primary]="isEnable"
+          [class.btn--danger]="!isEnable"
+          [disabled]="saving"
+          (click)="confirm()"
+        >
+          {{ isEnable ? 'Activar' : 'Desactivar' }}
+        </button>
+        <a routerLink="/clientes-tarjetas" class="btn btn--secondary">Cancelar</a>
+      </div>
+    }
+  </section>
+</div>

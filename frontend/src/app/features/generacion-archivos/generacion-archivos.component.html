@@ -1,0 +1,90 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Generación de archivos</h2>
+    <div class="btn-group">
+      <input
+        class="form__input"
+        type="month"
+        [ngModel]="periodoInput()"
+        (ngModelChange)="onPeriodoChange($event)"
+        aria-label="Seleccionar período"
+      />
+    </div>
+  </div>
+
+  @if (loading()) {
+    <section class="section card">
+      <p class="msg-loading">Cargando resumen del período…</p>
+    </section>
+  } @else if (error()) {
+    <section class="section card">
+      <p class="msg-error">Error al cargar datos: {{ error() }}</p>
+      <button class="btn btn--primary" (click)="cargar()">Reintentar</button>
+    </section>
+  } @else {
+    <div class="generacion-grid">
+
+      @for (resumen of resumenes(); track resumen.IdSello) {
+        <section class="section card generacion-card">
+          <h3 class="generacion-card__title">{{ resumen.SelloNombre }}</h3>
+          <dl class="generacion-card__data">
+            <div class="generacion-card__row">
+              <dt>Total del período</dt>
+              <dd class="generacion-card__monto">
+                {{ resumen.TotalImporte | number:'1.2-2' }}
+              </dd>
+            </div>
+            <div class="generacion-card__row">
+              <dt>Día de corte</dt>
+              <dd>{{ resumen.DiaCorte ?? '—' }}</dd>
+            </div>
+            <div class="generacion-card__row">
+              <dt>Día de envío</dt>
+              <dd>{{ resumen.DiaEnvio ?? '—' }}</dd>
+            </div>
+          </dl>
+          <div class="generacion-card__actions">
+            <button
+              class="btn btn--primary"
+              (click)="generarArchivo(resumen)"
+              [disabled]="generandoSello() === resumen.IdSello"
+            >
+              {{ generandoSello() === resumen.IdSello ? 'Generando…' : 'Generar archivo' }}
+            </button>
+          </div>
+        </section>
+      }
+
+      <!-- Carta: Facturación Odoo -->
+      <section class="section card generacion-card generacion-card--odoo">
+        <h3 class="generacion-card__title">Facturación Odoo</h3>
+        <dl class="generacion-card__data">
+          <div class="generacion-card__row">
+            <dt>Total del período</dt>
+            <dd class="generacion-card__monto">
+              {{ totalGlobal() | number:'1.2-2' }}
+            </dd>
+          </div>
+          <div class="generacion-card__row">
+            <dt>Débitos incluidos</dt>
+            <dd>No anulados y no facturados previamente</dd>
+          </div>
+          <div class="generacion-card__row">
+            <dt>Detalle</dt>
+            <dd>Una fila por cliente y producto (importe acumulado)</dd>
+          </div>
+        </dl>
+        <div class="generacion-card__actions">
+          <button
+            class="btn btn--primary"
+            (click)="generarArchivoOdoo()"
+            [disabled]="generandoOdoo()"
+          >
+            {{ generandoOdoo() ? 'Generando…' : 'Generar archivo' }}
+          </button>
+        </div>
+      </section>
+
+    </div>
+  }
+</div>

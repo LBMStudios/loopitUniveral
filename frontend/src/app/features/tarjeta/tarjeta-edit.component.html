@@ -1,0 +1,79 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Editar tarjeta</h2>
+    <a [routerLink]="returnUrl" class="btn btn--ghost">Volver al listado</a>
+  </div>
+
+  <section class="section card">
+    @if (loading) {
+      <p class="msg-loading">Cargando...</p>
+    } @else {
+      <form class="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="form__field">
+          <label class="form__label" for="cliente">Cliente</label>
+          <select id="cliente" class="form__select" formControlName="IdCliente">
+            <option [ngValue]="null">Seleccione un cliente</option>
+            @for (c of clientes(); track c.IdCliente) {
+              @if (c.Activo) {
+                <option [ngValue]="c.IdCliente">
+                  {{ c.NombreRazonSocial }}@if (c.NumeroDocumento) { ({{ c.NumeroDocumento }})}
+                </option>
+              }
+            }
+          </select>
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="pan">
+            Nuevo número de tarjeta
+            <span class="form__label--optional">(dejar vacío para conservar **** {{ ultimos4actual }})</span>
+          </label>
+          <input
+            id="pan"
+            class="form__input"
+            formControlName="NumeroTarjeta"
+            type="text"
+            inputmode="numeric"
+            autocomplete="cc-number"
+            placeholder="16 dígitos o vacío para no cambiar"
+            maxlength="16"
+          />
+          @if (form.get('NumeroTarjeta')?.errors?.['panInvalido'] && form.get('NumeroTarjeta')?.touched) {
+            <p class="form__error">Debe ingresar exactamente 16 dígitos numéricos.</p>
+          }
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="sello">Sello</label>
+          <select id="sello" class="form__select" formControlName="IdSello">
+            <option [ngValue]="null">Seleccione un sello</option>
+            @for (s of sellos(); track s.IdSello) {
+              <option [ngValue]="s.IdSello">{{ s.Nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="vencimiento">Fecha de vencimiento</label>
+          <input id="vencimiento" class="form__input" formControlName="FechaVencimiento" type="month" placeholder="YYYY-MM" />
+        </div>
+
+        <div class="form__field">
+          <label class="form__label form__label--checkbox">
+            <input class="form__checkbox" formControlName="Activa" type="checkbox" />
+            Activa
+          </label>
+        </div>
+
+        @if (error) {
+          <p class="form__error form__error--block">{{ error }}</p>
+        }
+
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary" [disabled]="form.invalid">Actualizar</button>
+          <a [routerLink]="returnUrl" class="btn btn--secondary">Cancelar</a>
+        </div>
+      </form>
+    }
+  </section>
+</div>

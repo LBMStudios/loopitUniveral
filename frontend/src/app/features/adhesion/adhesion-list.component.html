@@ -1,0 +1,159 @@
+<div class="page">
+  <div class="page__header">
+    <div style="display: flex; align-items: center; gap: 1rem;">
+      <a class="btn btn--ghost btn--sm" style="cursor:pointer;" (click)="volver()">← Volver</a>
+      <h2 class="page__title">
+        Adhesiones
+        @if (clienteNombre()) {
+          — <span style="font-weight: 400;">{{ clienteNombre() }}</span>
+        }
+      </h2>
+    </div>
+    @if (!formVisible()) {
+      <button type="button" class="btn btn--primary" (click)="abrirFormNuevo()">Nueva adhesión</button>
+    }
+  </div>
+
+  @if (formError()) {
+    <div class="alert alert--error" style="margin-bottom: 1rem;">
+      {{ formError() }}
+      <button type="button" class="btn btn--ghost btn--sm" (click)="formError.set(null)">✕</button>
+    </div>
+  }
+
+  @if (formVisible()) {
+    <section class="section card" style="margin-bottom: 1.5rem;">
+      <h3 class="section__title">{{ editingId() === null ? 'Nueva adhesión' : 'Editar adhesión' }}</h3>
+
+      <div class="form__row">
+        <div class="form__field">
+          <label class="form__label" for="nro-adhesion">Número de adhesión *</label>
+          <input
+            id="nro-adhesion"
+            class="form__input"
+            type="text"
+            placeholder="Ej: 123456"
+            [ngModel]="formData().NumeroAdhesion"
+            (ngModelChange)="formData.update(d => ({ ...d, NumeroAdhesion: $event }))"
+          />
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="sello-adhesion">Sello *</label>
+          <select
+            id="sello-adhesion"
+            class="form__select"
+            [ngModel]="formData().IdSello"
+            (ngModelChange)="formData.update(d => ({ ...d, IdSello: $event ? +$event : null }))"
+          >
+            <option [ngValue]="null" disabled>— Seleccioná un sello —</option>
+            @for (s of sellos(); track s.IdSello) {
+              <option [ngValue]="s.IdSello">{{ s.Nombre }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="tarjeta-adhesion">Tarjeta (opcional)</label>
+          <select
+            id="tarjeta-adhesion"
+            class="form__select"
+            [ngModel]="formData().IdTarjeta"
+            (ngModelChange)="formData.update(d => ({ ...d, IdTarjeta: $event ? +$event : null }))"
+          >
+            <option [ngValue]="null">— Sin tarjeta —</option>
+            @for (t of tarjetasCliente(); track t.IdTarjeta) {
+              <option [ngValue]="t.IdTarjeta">
+                **** {{ t.Ultimos4Digitos }} — {{ t.SelloNombre }}
+                @if (!t.Activa) { (inactiva) }
+              </option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="form__actions">
+        <button type="button" class="btn btn--ghost" (click)="cancelarForm()" [disabled]="saving()">Cancelar</button>
+        <button
+          type="button"
+          class="btn btn--primary"
+          [disabled]="formInvalid() || saving()"
+          (click)="guardar()"
+        >
+          {{ saving() ? 'Guardando…' : (editingId() === null ? 'Agregar' : 'Guardar cambios') }}
+        </button>
+      </div>
+    </section>
+  }
+
+  <section class="section card">
+    @if (loading()) {
+      <p class="msg-loading">Cargando…</p>
+    } @else if (error()) {
+      <p class="msg-error">Error: {{ error() }}</p>
+    } @else if (adhesiones().length === 0) {
+      <p class="table__empty">Este cliente no tiene adhesiones registradas.</p>
+    } @else {
+      <div class="search-bar">
+        <input
+          class="form__input search-bar__input"
+          type="search"
+          placeholder="Buscar…"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+        />
+      </div>
+
+      @if (filteredAdhesiones().length === 0) {
+        <p class="table__empty">Sin resultados para "{{ searchText() }}"</p>
+      } @else {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Nro. adhesión</th>
+                <th>Sello</th>
+                <th>Tarjeta</th>
+                <th>Alta</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of filteredAdhesiones(); track a.IdAdhesion) {
+                <tr [class.row--inactivo]="a.Estado === 'Inactiva'">
+                  <td><strong>{{ a.NumeroAdhesion }}</strong></td>
+                  <td><app-card-brand [brand]="a.SelloNombre" /></td>
+                  <td>
+                    @if (a.IdTarjeta) {
+                      @for (t of tarjetasCliente(); track t.IdTarjeta) {
+                        @if (t.IdTarjeta === a.IdTarjeta) {
+                          <span class="tarjeta-pan">**** {{ t.Ultimos4Digitos }}</span>
+                        }
+                      }
+                    } @else {
+                      <span class="sin-tarjeta">—</span>
+                    }
+                  </td>
+                  <td>{{ a.FechaAlta }}</td>
+                  <td>
+                    <span
+                      class="badge"
+                      [class.badge--active]="a.Estado === 'Activa'"
+                      [class.badge--inactive]="a.Estado === 'Inactiva'"
+                    >
+                      {{ a.Estado }}
+                    </span>
+                  </td>
+                  <td>
+                    <app-row-menu [actions]="rowActions(a)" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+</div>

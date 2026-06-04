@@ -1,0 +1,37 @@
+@use '../../../styles/variables' as *;
+
+.page__muted {
+  margin: 0;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+.section__description {
+  margin: 0 0 1.5rem 0;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+.info-box {
+  background-color: #f8f9fa;
+  border-radius: 4px;
+  padding: 1rem 1.5rem;
+
+  h4 {
+    margin: 0 0 0.5rem 0;
+    font-size: $font-size-base;
+    font-weight: 600;
+    color: $color-text;
+  }
+
+  p {
+    margin: 0 0 1rem 0;
+    font-size: $font-size-sm;
+    color: $color-text-muted;
+    line-height: 1.5;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}

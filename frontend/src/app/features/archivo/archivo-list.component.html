@@ -1,0 +1,79 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Envíos</h2>
+  </div>
+
+  <section class="section card">
+    @if (loading()) {
+      <p class="msg-loading">Cargando envíos…</p>
+    } @else if (error()) {
+      <p class="msg-error">Error al cargar envíos: {{ error() }}</p>
+      <button class="btn btn--primary" (click)="archivoService.loadArchivos()">Reintentar</button>
+    } @else if (archivos().length === 0) {
+      <p class="table__empty">No hay archivos generados. Usá la pantalla de Generación de Archivos para crear envíos.</p>
+    } @else {
+      <div class="search-bar">
+        <input
+          class="form__input search-bar__input"
+          type="search"
+          placeholder="Buscar por tipo, sello, período…"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+        />
+      </div>
+
+      @if (filteredArchivos().length > 0) {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Período</th>
+                <th>Sello</th>
+                <th>Estado</th>
+                <th>Cant. débitos</th>
+                <th>Monto total</th>
+                <th>Fecha generación</th>
+                <th>Fecha envío</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (a of filteredArchivos(); track a.IdArchivoEnvio) {
+                <tr>
+                  <td>
+                    <span class="badge" [class]="'badge--' + a.Tipo.toLowerCase()">
+                      {{ a.Tipo === 'PROCESADORA' ? 'Procesadora' : 'Odoo' }}
+                    </span>
+                  </td>
+                  <td>{{ a.AnioMes }}</td>
+                  <td>
+                    @if (a.SelloNombre) {
+                      <app-card-brand [brand]="a.SelloNombre" />
+                    } @else {
+                      <span class="text-muted">—</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="badge" [class]="'badge--' + a.Estado.toLowerCase()">
+                      {{ a.Estado === 'GENERADO' ? 'Generado' : 'Enviado' }}
+                    </span>
+                  </td>
+                  <td>{{ a.CantidadDebitos }}</td>
+                  <td>{{ a.MontoTotal | number:'1.2-2' }}</td>
+                  <td>{{ a.FechaGeneracion }}</td>
+                  <td>{{ a.FechaEnvio ?? '—' }}</td>
+                  <td>
+                    <app-row-menu [actions]="rowActions(a)" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="table__empty">Sin resultados para "{{ searchText() }}"</p>
+      }
+    }
+  </section>
+</div>

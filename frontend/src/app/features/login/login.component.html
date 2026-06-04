@@ -1,0 +1,53 @@
+<div class="login-page">
+  <div class="login-card">
+    <div class="login-card__header">
+      <div class="login-card__brand">
+        <div class="login-card__icon"></div>
+        <h1 class="login-card__title">Conexa</h1>
+      </div>
+      <p class="login-card__subtitle">Iniciar sesión</p>
+    </div>
+
+    @if (error()) {
+      <div class="form__error form__error--block">{{ error() }}</div>
+    }
+
+    <form class="login-form" (ngSubmit)="onSubmit()">
+      <div class="form__field">
+        <label class="form__label" for="username">Usuario</label>
+        <input
+          class="form__input"
+          id="username"
+          name="username"
+          type="text"
+          [(ngModel)]="username"
+          autocomplete="username"
+          required
+          [disabled]="loading()"
+        />
+      </div>
+
+      <div class="form__field">
+        <label class="form__label" for="password">Contraseña</label>
+        <input
+          class="form__input"
+          id="password"
+          name="password"
+          type="password"
+          [(ngModel)]="password"
+          autocomplete="current-password"
+          required
+          [disabled]="loading()"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="btn btn--primary login-form__submit"
+        [disabled]="loading() || !username || !password"
+      >
+        {{ loading() ? 'Ingresando...' : 'Ingresar' }}
+      </button>
+    </form>
+  </div>
+</div>

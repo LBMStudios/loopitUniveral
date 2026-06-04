@@ -1,0 +1,92 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Reportes</h2>
+  </div>
+
+  <section class="section card">
+    <h3 class="section__title">Exportar Envio a Excel</h3>
+    <p class="section__description">
+      Seleccione un envio para descargar el archivo Excel con todos sus debitos.
+      El archivo incluira: ID, cliente, tarjeta, periodo, monto, moneda y referencia de contrato.
+    </p>
+
+    @if (loading()) {
+      <p class="msg-loading">Cargando envios disponibles...</p>
+    } @else if (error()) {
+      <p class="msg-error">Error: {{ error() }}</p>
+      <div class="btn-group">
+        <button class="btn btn--secondary" (click)="reporteService.loadEnviosParaReporte()">Reintentar</button>
+      </div>
+    } @else if (envios().length === 0) {
+      <p class="table__empty">No hay envíos de procesadora disponibles. Generá uno desde la pantalla de Generación de Archivos.</p>
+    } @else {
+      <div class="search-bar">
+        <input
+          class="form__input search-bar__input"
+          type="search"
+          placeholder="Buscar…"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+        />
+      </div>
+
+      @if (filteredEnvios().length > 0) {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID Envio</th>
+                <th>Sello</th>
+                <th>Periodo</th>
+                <th>Fecha generacion</th>
+                <th>Cant. debitos</th>
+                <th>Monto total</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (e of filteredEnvios(); track e.IdArchivoEnvio) {
+                <tr>
+                  <td>{{ e.IdArchivoEnvio }}</td>
+                  <td><app-card-brand [brand]="e.SelloNombre" /></td>
+                  <td>{{ e.AnioMes }}</td>
+                  <td>{{ e.FechaGeneracion }}</td>
+                  <td>{{ e.CantidadDebitos }}</td>
+                  <td>{{ e.MontoTotal | number:'1.2-2' }}</td>
+                  <td>
+                    @if (puedeDescargar(e.CantidadDebitos)) {
+                      <button
+                        class="btn btn--small btn--primary"
+                        (click)="descargarExcel(e.IdArchivoEnvio)"
+                        title="Descargar Excel"
+                      >
+                        Descargar Excel
+                      </button>
+                    } @else {
+                      <span class="text-muted">Sin debitos</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="table__empty">Sin resultados para "{{ searchText() }}"</p>
+      }
+    }
+  </section>
+
+  <section class="section card">
+    <h3 class="section__title">Acerca de este reporte</h3>
+    <div class="info-box">
+      <h4>¿Como funciona el envio?</h4>
+      <p>
+        El envio agrupa debitos pendientes por sello (VISA/MASTER/OCA) y periodo (anio-mes).
+        Al generar un envio, se seleccionan los debitos que coincidan con el sello y periodo
+        indicado, y se marcan como enviados. El archivo Excel es una representacion tabular
+        de los debitos contenidos en ese envio.
+      </p>
+    </div>
+  </section>
+</div>

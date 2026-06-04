@@ -1,0 +1,61 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Editar usuario</h2>
+    <a routerLink="/usuarios" class="btn btn--ghost">Volver al listado</a>
+  </div>
+
+  <section class="section card">
+    @if (loading) {
+      <p class="msg-loading">Cargando…</p>
+    } @else {
+      <form class="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="form__field">
+          <label class="form__label">Nombre de usuario</label>
+          <input
+            class="form__input"
+            type="text"
+            [value]="username"
+            disabled
+          />
+        </div>
+        <div class="form__field">
+          <label class="form__label" for="nombreCompleto">Nombre completo</label>
+          <input
+            id="nombreCompleto"
+            class="form__input"
+            formControlName="NombreCompleto"
+            type="text"
+            placeholder="Nombre completo"
+          />
+        </div>
+        <div class="form__field">
+          <label class="form__label" for="password">Nueva contraseña (opcional)</label>
+          <input
+            id="password"
+            class="form__input"
+            formControlName="Password"
+            type="password"
+            placeholder="Dejar vacío para no cambiar"
+          />
+        </div>
+        <div class="form__field">
+          <label class="form__label" for="confirmPassword">Confirmar nueva contraseña</label>
+          <input
+            id="confirmPassword"
+            class="form__input"
+            formControlName="ConfirmPassword"
+            type="password"
+            placeholder="Confirmar nueva contraseña"
+          />
+        </div>
+        @if (error) {
+          <p class="form__error form__error--block">{{ error }}</p>
+        }
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary">Actualizar</button>
+          <a routerLink="/usuarios" class="btn btn--secondary">Cancelar</a>
+        </div>
+      </form>
+    }
+  </section>
+</div>

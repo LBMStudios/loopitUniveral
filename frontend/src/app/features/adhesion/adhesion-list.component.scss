@@ -1,0 +1,57 @@
+.section__title {
+  margin: 0 0 1rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.btn--sm {
+  padding: 0.15rem 0.5rem;
+  font-size: 0.8rem;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+
+  &--error {
+    background: #fee2e2;
+    color: #991b1b;
+    border: 1px solid #fca5a5;
+  }
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.15rem 0.45rem;
+  border-radius: 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+
+  &--active {
+    background: #d1fae5;
+    color: #065f46;
+  }
+
+  &--inactive {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+}
+
+.row--inactivo td {
+  opacity: 0.6;
+}
+
+.tarjeta-pan {
+  font-family: monospace;
+  letter-spacing: 0.05em;
+}
+
+.sin-tarjeta {
+  color: var(--color-text-muted, #adb5bd);
+  font-style: italic;
+}

@@ -1,0 +1,56 @@
+@use '../../../styles/variables' as *;
+
+.form--wide {
+  max-width: 56rem;
+}
+
+.form-section {
+  margin-bottom: $spacing-5;
+  padding-bottom: $spacing-5;
+  border-bottom: $border-width solid $border-color;
+
+  &:last-of-type {
+    border-bottom: none;
+    margin-bottom: 0;
+  }
+}
+
+.form-section__title {
+  font-size: $font-size-lg;
+  font-weight: $font-weight-semibold;
+  color: $color-text;
+  margin: 0 0 $spacing-4;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: $spacing-4;
+  margin-bottom: $spacing-4;
+
+  &.form-row__full {
+    grid-template-columns: 1fr;
+  }
+
+  .form__input,
+  .form__select {
+    max-width: none;
+  }
+}
+
+.lineas-table {
+  margin-bottom: $spacing-3;
+
+  td { padding: $spacing-2; vertical-align: middle; }
+  .form__input, .form__select { margin: 0; }
+}
+
+.lineas-add {
+  margin-top: $spacing-2;
+}
+
+@media (max-width: 640px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}

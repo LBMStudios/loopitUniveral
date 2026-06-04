@@ -1,0 +1,149 @@
+@use 'variables' as *;
+
+// --- App shell ---
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: $header-height;
+  padding: 0 $spacing-5;
+  background-color: $color-surface;
+  border-bottom: $border-width solid $border-color;
+  box-shadow: $shadow-sm;
+}
+
+.app-header__title {
+  margin: 0;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+  color: $color-text;
+
+  a {
+    color: inherit;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: none;
+      color: $color-primary;
+    }
+  }
+}
+
+.app-header__nav {
+  display: flex;
+  gap: $spacing-4;
+  align-items: center;
+
+  a {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+    color: $color-text-muted;
+
+    &:hover {
+      color: $color-primary;
+    }
+  }
+}
+
+.app-main {
+  padding: $spacing-5;
+  min-height: calc(100vh - #{$header-height});
+}
+
+// --- Page layout ---
+.page {
+  max-width: $content-max-width;
+  margin: 0 auto;
+}
+
+.page__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: $spacing-5;
+  flex-wrap: wrap;
+  gap: $spacing-3;
+}
+
+.page__title {
+  margin: 0;
+  font-size: $font-size-xl;
+  font-weight: $font-weight-semibold;
+}
+
+// --- Card / Section ---
+.card {
+  background-color: $color-surface;
+  border: $border-width solid $border-color;
+  border-radius: $radius-lg;
+  padding: $spacing-4;
+  box-shadow: $shadow-sm;
+}
+
+.section {
+  margin-bottom: $spacing-5;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+// --- Filters bar ---
+// Grilla de 4 columnas: [filtro flexible] [período fijo] [id fijo] [botón auto]
+// align-items: end asegura que el botón quede alineado al borde inferior de los inputs.
+.filters {
+  display: grid;
+  grid-template-columns: 1fr 10rem 8rem auto;
+  gap: $spacing-3;
+  align-items: end;
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  @media (max-width: 400px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-1;
+  min-width: 0;
+
+  // Dentro de la grilla de filtros los inputs deben llenar su columna,
+  // por eso se anula el max-width: 20rem del global.
+  .form__input,
+  .form__select {
+    max-width: none;
+    width: 100%;
+  }
+}
+
+.filters__label {
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text;
+  white-space: nowrap;
+}
+
+.filters__actions {
+  @media (max-width: 640px) {
+    grid-column: span 2;
+  }
+
+  @media (max-width: 400px) {
+    grid-column: 1;
+  }
+}
+
+// --- Search bar ---
+.search-bar {
+  margin-bottom: $spacing-4;
+}
+
+.search-bar__input {
+  width: 100%;
+  max-width: 24rem;
+}

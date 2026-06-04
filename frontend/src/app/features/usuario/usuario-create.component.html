@@ -1,0 +1,58 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Nuevo usuario</h2>
+    <a routerLink="/usuarios" class="btn btn--ghost">Volver al listado</a>
+  </div>
+
+  <section class="section card">
+    <form class="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form__field">
+        <label class="form__label" for="username">Nombre de usuario</label>
+        <input
+          id="username"
+          class="form__input"
+          formControlName="Username"
+          type="text"
+          placeholder="Nombre de usuario"
+        />
+      </div>
+      <div class="form__field">
+        <label class="form__label" for="password">Contraseña</label>
+        <input
+          id="password"
+          class="form__input"
+          formControlName="Password"
+          type="password"
+          placeholder="Contraseña"
+        />
+      </div>
+      <div class="form__field">
+        <label class="form__label" for="confirmPassword">Confirmar contraseña</label>
+        <input
+          id="confirmPassword"
+          class="form__input"
+          formControlName="ConfirmPassword"
+          type="password"
+          placeholder="Confirmar contraseña"
+        />
+      </div>
+      <div class="form__field">
+        <label class="form__label" for="nombreCompleto">Nombre completo</label>
+        <input
+          id="nombreCompleto"
+          class="form__input"
+          formControlName="NombreCompleto"
+          type="text"
+          placeholder="Nombre completo"
+        />
+      </div>
+      @if (error) {
+        <p class="form__error form__error--block">{{ error }}</p>
+      }
+      <div class="form__actions">
+        <button type="submit" class="btn btn--primary">Crear</button>
+        <a routerLink="/usuarios" class="btn btn--secondary">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</div>

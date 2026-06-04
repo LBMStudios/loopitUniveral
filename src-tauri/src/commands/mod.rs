@@ -1,0 +1,12 @@
+pub mod adhesiones;
+pub mod archivos;
+pub mod auth;
+pub mod clientes;
+pub mod clientes_tarjetas;
+pub mod contratos;
+pub mod debitos;
+pub mod generacion;
+pub mod productos;
+pub mod sellos;
+pub mod tarjetas;
+pub mod utils;

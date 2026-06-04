@@ -1,0 +1,244 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Titulares</h2>
+    <div class="btn-group">
+      <button type="button" class="btn btn--secondary" (click)="exportarExcel()" [disabled]="filteredRows().length === 0">Exportar Excel</button>
+      <button type="button" class="btn btn--secondary" (click)="abrirModalImport()">
+        Importar desde Excel
+      </button>
+      <a routerLink="/clientes/create" class="btn btn--primary">Nuevo cliente</a>
+    </div>
+  </div>
+
+  @if (actionError()) {
+    <div class="alert alert--error" style="margin-bottom: 1rem;">
+      {{ actionError() }}
+      <button type="button" class="btn btn--ghost btn--sm" (click)="actionError.set(null)">✕</button>
+    </div>
+  }
+
+  @if (importResult()) {
+    <div
+      class="alert"
+      [class.alert--success]="importResult()!.errores === 0"
+      [class.alert--warning]="importResult()!.errores > 0"
+      style="margin-bottom: 1rem; flex-direction: column; align-items: flex-start;"
+    >
+      <div style="display: flex; justify-content: space-between; width: 100%;">
+        <span>
+          Se importaron <strong>{{ importResult()!.exitosos }}</strong> cliente(s) correctamente.
+          @if (importResult()!.errores > 0) {
+            <span> {{ importResult()!.errores }} error(es).</span>
+          }
+        </span>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="importResult.set(null)">✕</button>
+      </div>
+      @if (importResult()!.detalleErrores.length > 0) {
+        <ul class="import-errors">
+          @for (err of importResult()!.detalleErrores; track $index) {
+            <li>{{ err }}</li>
+          }
+        </ul>
+      }
+    </div>
+  }
+
+  @if (importando()) {
+    <div class="alert alert--info" style="margin-bottom: 1rem;">
+      Importando clientes…
+    </div>
+  }
+
+  <section class="section card">
+    @if (loading()) {
+      <p class="msg-loading">Cargando…</p>
+    } @else if (error()) {
+      <p class="msg-error">Error: {{ error() }}</p>
+    } @else {
+      <div class="search-bar" style="margin-bottom: 1rem;">
+        <input
+          class="form__input search-bar__input"
+          type="search"
+          placeholder="Buscar por nombre, documento, email, tarjeta…"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+        />
+      </div>
+
+      @if (groupedRows().length === 0) {
+        <p class="table__empty">Sin resultados para "{{ searchText() }}"</p>
+      } @else {
+        <div class="table-wrapper">
+          <table class="table clientes-tarjetas-table">
+            <thead>
+              <tr>
+                <th class="col-grupo"></th>
+                <th class="sortable" (click)="setSort('NombreRazonSocial')">
+                  Titular {{ sortIcon('NombreRazonSocial') }}
+                </th>
+                <th class="sortable" (click)="setSort('TipoDocumento')">
+                  Tipo doc. {{ sortIcon('TipoDocumento') }}
+                </th>
+                <th class="sortable" (click)="setSort('NumeroDocumento')">
+                  Nro. documento {{ sortIcon('NumeroDocumento') }}
+                </th>
+                <th class="sortable" (click)="setSort('Email')">
+                  Email {{ sortIcon('Email') }}
+                </th>
+                <th>Tarjeta</th>
+                <th class="sortable" (click)="setSort('NumeroAdhesion')">
+                  Nro. adhesión {{ sortIcon('NumeroAdhesion') }}
+                </th>
+                <th class="sortable" (click)="setSort('SelloNombre')">
+                  Sello {{ sortIcon('SelloNombre') }}
+                </th>
+                <th class="sortable" (click)="setSort('FechaVencimiento')">
+                  Vencimiento {{ sortIcon('FechaVencimiento') }}
+                </th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (group of groupedRows(); track group.cliente.IdCliente) {
+                @for (row of group.tarjetas; track row.IdTarjeta ?? row.IdCliente; let ti = $index) {
+                  <tr
+                    [class.grupo-first]="ti === 0"
+                    [class.row--inactivo]="!row.ClienteActivo"
+                  >
+                    <!-- Celdas del titular: sólo en la primera fila del grupo, con rowspan -->
+                    @if (ti === 0) {
+                      <td class="col-grupo" [attr.rowspan]="group.tarjetas.length">
+                        <span class="grupo-dot" [class.grupo-dot--inactivo]="!group.cliente.ClienteActivo"></span>
+                      </td>
+                      <td class="cell-cliente" [attr.rowspan]="group.tarjetas.length">
+                        <span class="cliente-nombre">{{ group.cliente.NombreRazonSocial }}</span>
+                      </td>
+                      <td [attr.rowspan]="group.tarjetas.length">{{ group.cliente.TipoDocumento }}</td>
+                      <td [attr.rowspan]="group.tarjetas.length">{{ group.cliente.NumeroDocumento || '—' }}</td>
+                      <td class="cell-email" [attr.rowspan]="group.tarjetas.length">{{ group.cliente.Email }}</td>
+                    }
+
+                    <!-- Datos de la tarjeta (una fila por tarjeta) -->
+                    <td>
+                      @if (row.IdTarjeta) {
+                        <span class="tarjeta-pan">**** {{ row.Ultimos4Digitos }}</span>
+                      } @else {
+                        <span class="sin-tarjeta">Sin tarjetas</span>
+                      }
+                    </td>
+                    <td>{{ row.NumeroAdhesion || '—' }}</td>
+                    <td><app-card-brand [brand]="row.SelloNombre" /></td>
+                    <td>{{ row.FechaVencimiento || '—' }}</td>
+
+                    <!-- Estado: badge de cliente solo en la primera fila, tarjeta en cada fila -->
+                    <td>
+                      <div class="estado-badges">
+                        @if (ti === 0) {
+                          <span
+                            class="badge"
+                            [class.badge--active]="group.cliente.ClienteActivo"
+                            [class.badge--inactive]="!group.cliente.ClienteActivo"
+                            title="Estado del cliente"
+                          >
+                            Cliente {{ group.cliente.ClienteActivo ? 'activo' : 'inactivo' }}
+                          </span>
+                          @if (group.cliente.CantAdhesiones > 0) {
+                            <span class="badge badge--adhesion" title="Adhesiones activas">
+                              {{ group.cliente.CantAdhesiones }} adhesión{{ group.cliente.CantAdhesiones > 1 ? 'es' : '' }}
+                            </span>
+                          }
+                        }
+                        @if (row.IdTarjeta) {
+                          <span
+                            class="badge"
+                            [class.badge--active]="row.TarjetaActiva"
+                            [class.badge--inactive]="!row.TarjetaActiva"
+                            title="Estado de la tarjeta"
+                          >
+                            Tarjeta {{ row.TarjetaActiva ? 'activa' : 'inactiva' }}
+                          </span>
+                        }
+                      </div>
+                    </td>
+
+                    <!-- Acciones -->
+                    <td>
+                      <app-row-menu [actions]="buildActions(row, ti === 0)" />
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    }
+  </section>
+</div>
+
+<!-- Input de archivo oculto para la importación -->
+<input
+  #fileInput
+  type="file"
+  accept=".xlsx,.xls"
+  style="display: none;"
+  (change)="onFileSelected($event)"
+/>
+
+<!-- Modal: selección de sello antes de importar -->
+@if (importModal().visible) {
+  <div class="modal-backdrop" (click)="cerrarModalImport()">
+    <div class="modal" (click)="$event.stopPropagation()">
+      <div class="modal__header">
+        <h3 class="modal__title">Importar clientes desde Excel</h3>
+        <button type="button" class="btn btn--ghost btn--sm" (click)="cerrarModalImport()">✕</button>
+      </div>
+
+      <div class="modal__body">
+        @if (importModal().cargandoSellos) {
+          <p class="msg-loading">Cargando sellos…</p>
+        } @else {
+          <p class="modal__desc">
+            Seleccioná el sello que se asignará a todas las tarjetas del archivo.
+          </p>
+          <label class="form__label" for="sello-import">Sello</label>
+          <select
+            id="sello-import"
+            class="form__select"
+            [ngModel]="importModal().selloId"
+            (ngModelChange)="importModal.update(s => ({ ...s, selloId: $event }))"
+          >
+            <option [ngValue]="null" disabled>— Seleccioná un sello —</option>
+            @for (sello of importModal().sellos; track sello.IdSello) {
+              <option [ngValue]="sello.IdSello">{{ sello.Nombre }}</option>
+            }
+          </select>
+
+          @if (importModal().selloId) {
+            <button
+              type="button"
+              class="btn btn--secondary"
+              (click)="descargarTemplate()"
+              style="margin-top: 1rem;"
+            >
+              Descargar template
+            </button>
+          }
+        }
+      </div>
+
+      <div class="modal__footer">
+        <button type="button" class="btn btn--ghost" (click)="cerrarModalImport()">Cancelar</button>
+        <button
+          type="button"
+          class="btn btn--primary"
+          [disabled]="!importModal().selloId || importModal().cargandoSellos"
+          (click)="confirmarSello()"
+        >
+          Seleccionar archivo…
+        </button>
+      </div>
+    </div>
+  </div>
+}

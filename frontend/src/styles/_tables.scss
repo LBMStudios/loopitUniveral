@@ -1,0 +1,150 @@
+@use 'variables' as *;
+
+.table-wrapper {
+  overflow-x: auto;
+  border: $border-width solid $border-color;
+  border-radius: $radius-lg;
+  background-color: $color-surface;
+  box-shadow: $shadow-sm;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: $font-size-sm;
+}
+
+.table th,
+.table td {
+  padding: $spacing-3 $spacing-4;
+  text-align: left;
+  border-bottom: $border-width solid $border-color;
+
+  &:last-child {
+    text-align: right;
+  }
+}
+
+.table th {
+  font-weight: $font-weight-semibold;
+  color: $color-text;
+  background-color: $color-neutral-50;
+  white-space: nowrap;
+}
+
+.table tbody tr {
+  transition: background-color 0.1s;
+
+  &:last-child td {
+    border-bottom: none;
+  }
+
+  &:hover {
+    background-color: $color-neutral-50;
+  }
+}
+
+.table td {
+  color: $color-text;
+  vertical-align: middle;
+}
+
+.table__actions {
+  display: flex;
+  gap: $spacing-2;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+
+  a {
+    font-size: $font-size-sm;
+    font-weight: $font-weight-medium;
+  }
+}
+
+.table__empty {
+  padding: $spacing-6;
+  text-align: center;
+  color: $color-text-muted;
+  font-size: $font-size-sm;
+}
+
+// --- Row menu (kebab) ---
+// El dropdown usa position: fixed — se posiciona relativo al viewport, completamente
+// fuera del árbol de la tabla. Esto evita que el overflow-x: auto del table-wrapper
+// recorte o afecte el dropdown, y garantiza que la fila no cambia de altura.
+// La posición (top / right) se calcula en TS con getBoundingClientRect().
+.row-menu {
+  display: inline-flex;
+  justify-content: flex-end;
+}
+
+.row-menu__trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: $radius-md;
+  color: $color-neutral-400;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+
+  &:hover {
+    background-color: $color-neutral-100;
+    color: $color-text;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+}
+
+.row-menu__dropdown {
+  position: fixed;   // fuera del flujo y del scroll container de la tabla
+  z-index: 1000;     // por encima de sidebar, headers y overlays internos
+  min-width: 10rem;
+  background-color: $color-surface;
+  border: $border-width solid $border-color;
+  border-radius: $radius-md;
+  box-shadow: $shadow-md;
+  overflow: hidden;
+  // top y right se inyectan dinámicamente desde TS via [style] binding
+}
+
+.row-menu__item {
+  display: block;
+  width: 100%;
+  padding: $spacing-2 $spacing-3;
+  font-family: inherit;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text;
+  text-align: left;
+  text-decoration: none;
+  background: none;
+  border: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.1s, color 0.1s;
+
+  &:hover {
+    background-color: $color-neutral-100;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: -2px;
+  }
+
+  &.row-menu__item--danger {
+    color: $color-error;
+
+    &:hover {
+      background-color: $color-error-bg;
+    }
+  }
+}

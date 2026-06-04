@@ -1,0 +1,53 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">{{ isEnable ? 'Habilitar tarjeta' : 'Deshabilitar tarjeta' }}</h2>
+    <a routerLink="/tarjetas" class="btn btn--ghost">Volver al listado</a>
+  </div>
+
+  <section class="section card">
+    @if (loading) {
+      <p class="msg-loading">Cargando…</p>
+    } @else if (error && !tarjeta) {
+      <p class="msg-error">{{ error }}</p>
+      <div class="btn-group">
+        <a routerLink="/tarjetas" class="btn btn--secondary">Volver al listado</a>
+      </div>
+    } @else if (tarjeta) {
+      <p>
+        {{ isEnable ? '¿Desea habilitar esta tarjeta?' : '¿Está seguro de deshabilitar esta tarjeta?' }}
+      </p>
+      <div class="dl-detail">
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">ID</span>
+          <span class="dl-detail__value">{{ tarjeta.IdTarjeta }}</span>
+        </div>
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">Cliente</span>
+          <span class="dl-detail__value">{{ clienteNombre(tarjeta.IdCliente) }}</span>
+        </div>
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">Últimos 4 dígitos</span>
+          <span class="dl-detail__value">{{ tarjeta.Ultimos4Digitos }}</span>
+        </div>
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">Sello</span>
+          <span class="dl-detail__value">{{ tarjeta.SelloNombre }}</span>
+        </div>
+      </div>
+      @if (error) {
+        <p class="form__error form__error--block">{{ error }}</p>
+      }
+      <div class="form__actions">
+        <button
+          type="button"
+          class="btn btn--danger"
+          (click)="confirm()"
+          [disabled]="saving"
+        >
+          {{ saving ? 'Guardando…' : (isEnable ? 'Habilitar' : 'Deshabilitar') }}
+        </button>
+        <a routerLink="/tarjetas" class="btn btn--secondary">Cancelar</a>
+      </div>
+    }
+  </section>
+</div>

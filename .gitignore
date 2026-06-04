@@ -1,0 +1,39 @@
+# ── Dependencias ────────────────────────────────────────────────────────────
+node_modules/
+.pnp
+.pnp.js
+
+# ── Build outputs ────────────────────────────────────────────────────────────
+dist/
+/frontend/dist/
+src-tauri/target/
+
+# ── Tauri generados (se regeneran en cada build) ────────────────────────────
+src-tauri/gen/
+
+# ── Base de datos local ──────────────────────────────────────────────────────
+*.db
+*.db-shm
+*.db-wal
+
+# ── Variables de entorno ─────────────────────────────────────────────────────
+.env
+.env.*
+
+# ── Artefactos del OS ────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+nul
+
+# ── Archivos legacy (backend Node.js / deploy / docs internos) ──────────────
+backend/
+loopit-bundle/
+docs/
+/shared/
+/Dockerfile
+/render.yaml
+/gemini.md
+/LAST_CHANGE.md
+/start.bat.template
+/package.json
+/package-lock.json

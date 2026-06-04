@@ -1,0 +1,340 @@
+<div class="page dashboard">
+
+  <!-- ── Header ── -->
+  <div class="page__header">
+    <div>
+      <p class="dashboard__eyebrow">Panel de continuidad de cobro</p>
+      <h2 class="page__title">Dashboard — Contratos recurrentes</h2>
+    </div>
+    <div class="dashboard__period-nav">
+      <button class="btn dashboard__nav-btn" (click)="prevMonth()" title="Mes anterior">◀</button>
+      <span class="dashboard__period">{{ currentMonthLabel() }}</span>
+      <button class="btn dashboard__nav-btn" (click)="nextMonth()" title="Mes siguiente">▶</button>
+      @if (!isCurrentMonth()) {
+        <button class="btn btn--primary dashboard__today-btn" (click)="goToToday()">Hoy</button>
+      }
+    </div>
+  </div>
+
+  <!-- ── Skeleton loading ── -->
+  @if (loading()) {
+    <div class="dashboard__skeleton">
+      <div class="skeleton-grid skeleton-grid--4">
+        @for (i of [1, 2, 3, 4]; track i) {
+          <div class="skeleton-card"></div>
+        }
+      </div>
+      <div class="skeleton-grid skeleton-grid--3">
+        @for (i of [1, 2, 3]; track i) {
+          <div class="skeleton-card"></div>
+        }
+      </div>
+      <div class="skeleton-charts skeleton-charts--bar-alerts">
+        <div class="skeleton-chart skeleton-chart--tall"></div>
+        <div class="skeleton-chart skeleton-chart--tall"></div>
+      </div>
+      <div class="skeleton-charts skeleton-charts--equal">
+        <div class="skeleton-chart"></div>
+        <div class="skeleton-chart"></div>
+      </div>
+      <div class="skeleton-chart skeleton-chart--wide"></div>
+    </div>
+
+  <!-- ── Error ── -->
+  } @else if (error()) {
+    <div class="dashboard__error">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      {{ error() }}
+    </div>
+
+  <!-- ── Dashboard content ── -->
+  } @else if (d) {
+
+    <!-- ── KPIs principales (4 cards) ── -->
+    <div class="kpi-grid kpi-grid--4">
+
+      <div class="kpi-card">
+        <div class="kpi-card__body">
+          <span class="kpi-card__label">Débitos del mes</span>
+          <span class="kpi-card__value">{{ d.kpis.debitosMes }}</span>
+          <span class="kpi-card__secondary">{{ fmtMoney(d.kpis.montoMesUSD, 'USD') }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" [class.kpi-card--warn]="d.kpis.tarjetasVencenMes > 0">
+        <div class="kpi-card__body">
+          <span class="kpi-card__label">Tarjetas vencen</span>
+          <span class="kpi-card__value">{{ d.kpis.tarjetasVencenMes }}</span>
+          <span class="kpi-card__secondary">{{ fmtMoneyUSD(d.kpis.tarjetasVencenMonto) }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card" [class.kpi-card--warn]="d.kpis.contratosFinalizanMes > 0">
+        <div class="kpi-card__body">
+          <span class="kpi-card__label">Contratos finalizan</span>
+          <span class="kpi-card__value">{{ d.kpis.contratosFinalizanMes }}</span>
+          <span class="kpi-card__secondary">{{ fmtMoneyUSD(d.kpis.contratosFinalizanMonto) }}</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-card__body">
+          <span class="kpi-card__label">Facturación mes</span>
+          <span class="kpi-card__value kpi-card__value--sm">{{ fmtMoney(d.kpis.montoMesUYU, 'UYU') }}</span>
+          @if (d.kpis.montoMesUSD > 0) {
+            <span class="kpi-card__secondary">{{ fmtMoney(d.kpis.montoMesUSD, 'USD') }}</span>
+          }
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── KPIs operativos (3 cards) ── -->
+    <div class="kpi-grid kpi-grid--3">
+
+      <div class="kpi-card" [class.kpi-card--danger]="d.kpisOps.debitosRechazados > 0">
+        <div class="kpi-card__body">
+          <span class="kpi-card__label">Débitos rechazados</span>
+          <span class="kpi-card__value">{{ d.kpisOps.debitosRechazados }}</span>
+          <span class="kpi-card__secondary" [class.kpi-card__secondary--danger]="d.kpisOps.montoRechazadosUSD > 0">
+            {{ fmtMoneyUSD(d.kpisOps.montoRechazadosUSD) }}
+          </span>
+        </div>
+      </div>
+
+      <div class="kpi-card" [class.kpi-card--warn]="d.kpisOps.ingresoRiesgoUSD > 0">
+        <div class="kpi-card__body">
+          <span class="kpi-card__label">Ingreso en riesgo</span>
+          <span class="kpi-card__value kpi-card__value--sm">{{ fmtMoneyUSD(d.kpisOps.ingresoRiesgoUSD) }}</span>
+          <span class="kpi-card__secondary">Tarjetas + contratos</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-card__body">
+          <span class="kpi-card__label">Próximos 30 días</span>
+          <span class="kpi-card__value">{{ d.kpisOps.tarjetasProximos30 }} / {{ d.kpisOps.contratosProximos30 }}</span>
+          <span class="kpi-card__secondary">Tarjetas / contratos</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ── Gráfico barras + panel alertas/generación ── -->
+    <div class="charts-row charts-row--bar-alerts">
+
+      <div class="chart-card">
+        <div class="chart-card__header">
+          <div>
+            <h3 class="chart-card__title">Débitos por período</h3>
+            <p class="chart-card__subtitle">Últimos 6 meses, actual y próximos 6 (proyectados)</p>
+          </div>
+          <div class="chart-card__legend">
+            <span class="chart-legend__item chart-legend__item--solid chart-legend__item--blue">Real UYU</span>
+            <span class="chart-legend__item chart-legend__item--solid chart-legend__item--teal">Real USD</span>
+            <span class="chart-legend__item chart-legend__item--proj">Proyectado</span>
+          </div>
+        </div>
+        <div echarts [options]="barOptions()" class="chart chart--tall"></div>
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-card__title">Alertas del período</h3>
+
+        @if (d.alertas.length > 0) {
+          <div class="alert-pills">
+            @for (alerta of d.alertas; track alerta.texto) {
+              <div class="alert-pill alert-pill--{{ alerta.tipo }}">{{ alerta.texto }}</div>
+            }
+          </div>
+        } @else {
+          <div class="chart-empty chart-empty--success">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <span>Todo en orden</span>
+          </div>
+        }
+
+        @if (d.generacionMes.length > 0) {
+          <div class="generacion-panel">
+            <h4 class="generacion-panel__title">Generación del mes</h4>
+            <div class="generacion-list">
+              @for (gen of d.generacionMes; track gen.idSello) {
+                <div class="generacion-item">
+                  <span class="generacion-item__sello">{{ gen.sello }}</span>
+                  @if (gen.generado) {
+                    <span class="generacion-item__estado generacion-item__estado--ok">✓ Generado</span>
+                  } @else {
+                    <span class="generacion-item__estado generacion-item__estado--pend">Pendiente</span>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+
+    </div>
+
+    <!-- ── Tarjetas vencen + Contratos finalizan ── -->
+    <div class="charts-row charts-row--equal">
+
+      <div class="chart-card">
+        <div class="chart-card__header">
+          <h3 class="chart-card__title">Tarjetas que vencen</h3>
+          <a routerLink="/clientes-tarjetas" class="chart-card__link">Ver detalle</a>
+        </div>
+        @if (d.tarjetasVenciendoPorMes.length > 0) {
+          <div class="venc-list">
+            @for (row of d.tarjetasVenciendoPorMes; track row.anioMes) {
+              <div class="venc-list__row">
+                <span class="venc-list__mes">{{ row.mes }}</span>
+                <span class="venc-list__cant">{{ row.cantidad }}</span>
+                <span class="venc-list__monto">{{ fmtMoneyUSD(row.montoUSD) }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="chart-empty">Sin tarjetas próximas a vencer</div>
+        }
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-card__header">
+          <h3 class="chart-card__title">Contratos que finalizan</h3>
+          <a routerLink="/contratos" class="chart-card__link">Ver detalle</a>
+        </div>
+        @if (d.contratosFinalizandoPorMes.length > 0) {
+          <div class="venc-list">
+            @for (row of d.contratosFinalizandoPorMes; track row.anioMes) {
+              <div class="venc-list__row">
+                <span class="venc-list__mes">{{ row.mes }}</span>
+                <span class="venc-list__cant">{{ row.cantidad }}</span>
+                <span class="venc-list__monto">{{ fmtMoneyUSD(row.montoUSD) }}</span>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="chart-empty">Sin contratos próximos a finalizar</div>
+        }
+      </div>
+
+    </div>
+
+    <!-- ── Estado débitos del mes (donut) ── -->
+    <div class="charts-row charts-row--equal">
+
+      <div class="chart-card">
+        <h3 class="chart-card__title">Estado débitos — {{ currentMonthLabel() }}</h3>
+        @if (d.debitosPorEstado.length > 0) {
+          <div echarts [options]="donutOptions()" class="chart"></div>
+        } @else {
+          <div class="chart-empty">Sin débitos registrados este mes</div>
+        }
+      </div>
+
+      <div class="chart-card">
+        <h3 class="chart-card__title">Débitos con atención requerida</h3>
+        @if (d.debitosAlerta.length > 0) {
+          <div class="alert-table-wrapper">
+            <table class="alert-table">
+              <thead>
+                <tr>
+                  <th>Cliente</th>
+                  <th>Tarjeta</th>
+                  <th>Sello</th>
+                  <th>Monto</th>
+                  <th>Estado</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (deb of d.debitosAlerta; track deb.IdDebito) {
+                  <tr>
+                    <td class="alert-table__client">{{ deb.ClienteNombre }}</td>
+                    <td class="alert-table__digits">**** {{ deb.Ultimos4Digitos }}</td>
+                    <td><app-card-brand [brand]="deb.SelloNombre" /></td>
+                    <td class="alert-table__amount">{{ fmtMoney(deb.Monto, deb.Moneda) }}</td>
+                    <td><span [class]="estadoDebito(deb.Estado)">{{ deb.Estado }}</span></td>
+                    <td>
+                      <a [routerLink]="['/contratos/edit', deb.IdContrato]" class="alert-table__link">
+                        Ver
+                      </a>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <div class="chart-empty chart-empty--success">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+              <polyline points="22 4 12 14.01 9 11.01"/>
+            </svg>
+            <span>Todo en orden</span>
+          </div>
+        }
+      </div>
+
+    </div>
+
+    <!-- ── Detalle operativo del mes ── -->
+    @if (d.detalleOperativo.length > 0) {
+      <div class="chart-card chart-card--wide">
+        <div class="chart-card__header">
+          <div>
+            <h3 class="chart-card__title">Detalle operativo del mes</h3>
+            <p class="chart-card__subtitle">Contratos, tarjetas, vencimientos y acciones</p>
+          </div>
+          <a routerLink="/contratos" class="chart-card__link">Ver todos</a>
+        </div>
+        <div class="alert-table-wrapper">
+          <table class="alert-table detalle-table">
+            <thead>
+              <tr>
+                <th>Cliente</th>
+                <th>Contrato</th>
+                <th>Sello</th>
+                <th>Cuota USD</th>
+                <th>Vto. tarjeta</th>
+                <th>Fin contrato</th>
+                <th>Estado</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (fila of d.detalleOperativo; track $index) {
+                <tr>
+                  <td class="alert-table__client">{{ fila.clienteNombre }}</td>
+                  <td class="detalle-table__id">C-{{ fila.contratoId }}</td>
+                  <td>{{ fila.sello }}</td>
+                  <td class="alert-table__amount">{{ fila.cuotaUSD > 0 ? fmtMoneyUSD(fila.cuotaUSD) : '—' }}</td>
+                  <td>{{ fila.vtoTarjeta }}</td>
+                  <td>{{ fila.finContrato }}</td>
+                  <td>
+                    <span [class]="estadoFilaClass(fila.estadoFila)">
+                      {{ estadoFilaLabel(fila.estadoFila) }}
+                    </span>
+                  </td>
+                  <td>
+                    <a [routerLink]="['/contratos/edit', fila.idContrato]" class="alert-table__link">
+                      Ver
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+  }
+</div>

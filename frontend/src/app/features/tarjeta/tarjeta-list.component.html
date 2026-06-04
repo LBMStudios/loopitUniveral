@@ -1,0 +1,85 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Tarjetas</h2>
+    <div class="btn-group">
+      <button type="button" class="btn btn--secondary" (click)="exportarExcel()" [disabled]="filteredTarjetas().length === 0">Exportar Excel</button>
+      <a routerLink="/tarjetas/create" class="btn btn--primary">Nueva tarjeta</a>
+    </div>
+  </div>
+
+  <section class="section card">
+    <div class="form__field" style="max-width: 20rem; margin-bottom: 1rem;">
+      <label class="form__label" for="filterCliente">Filtrar por cliente</label>
+      <select id="filterCliente" class="form__select" [(ngModel)]="filterClienteId" (ngModelChange)="applyFilter()">
+        <option [ngValue]="null">Todos</option>
+        @for (c of clientes(); track c.IdCliente) {
+          <option [ngValue]="c.IdCliente">{{ c.NombreRazonSocial }}</option>
+        }
+      </select>
+    </div>
+
+    @if (loading()) {
+      <p class="msg-loading">Cargando tarjetas…</p>
+    } @else if (error()) {
+      <p class="msg-error">Error al cargar tarjetas: {{ error() }}</p>
+      <div class="btn-group">
+        <a routerLink="/tarjetas" class="btn btn--secondary">Reintentar</a>
+      </div>
+    } @else if (tarjetas().length === 0) {
+      <p class="table__empty">No hay tarjetas. Cree una para comenzar.</p>
+      <div class="btn-group">
+        <a routerLink="/tarjetas/create" class="btn btn--primary">Nueva tarjeta</a>
+      </div>
+    } @else {
+      <div class="search-bar">
+        <input
+          class="form__input search-bar__input"
+          type="search"
+          placeholder="Buscar…"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+        />
+      </div>
+
+      @if (filteredTarjetas().length > 0) {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Últimos 4 dígitos</th>
+                <th>Sello</th>
+                <th>Vencimiento</th>
+                <th>Activa</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of filteredTarjetas(); track t.IdTarjeta) {
+                <tr>
+                  <td>{{ t.IdTarjeta }}</td>
+                  <td>{{ clienteNombre(t.IdCliente) }}</td>
+                  <td>{{ t.Ultimos4Digitos }}</td>
+                  <td><app-card-brand [brand]="t.SelloNombre" /></td>
+                  <td>{{ t.FechaVencimiento }}</td>
+                  <td>{{ t.Activa ? 'Sí' : 'No' }}</td>
+                  <td>
+                    <app-row-menu [actions]="[
+                      { label: 'Editar', routerLink: ['/tarjetas/edit', t.IdTarjeta] },
+                      t.Activa
+                        ? { label: 'Deshabilitar', routerLink: ['/tarjetas/disable', t.IdTarjeta] }
+                        : { label: 'Habilitar',    routerLink: ['/tarjetas/enable',  t.IdTarjeta] }
+                    ]" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="table__empty">Sin resultados para "{{ searchText() }}"</p>
+      }
+    }
+  </section>
+</div>

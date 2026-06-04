@@ -1,0 +1,57 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Nuevo sello</h2>
+    <a routerLink="/sellos" class="btn btn--ghost">Volver al listado</a>
+  </div>
+
+  <section class="section card">
+    <form class="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form__field">
+        <label class="form__label" for="nombre">Nombre</label>
+        <input id="nombre" class="form__input" formControlName="Nombre" type="text" placeholder="Ej: VISA" />
+      </div>
+
+      <div class="form__row">
+        <div class="form__field">
+          <label class="form__label" for="codPesos">Cód. Pesos</label>
+          <input id="codPesos" class="form__input" formControlName="CodPesos" type="text" placeholder="Ej: 0040" />
+        </div>
+        <div class="form__field">
+          <label class="form__label" for="codDolares">Cód. Dólares</label>
+          <input id="codDolares" class="form__input" formControlName="CodDolares" type="text" placeholder="Ej: 0050" />
+        </div>
+      </div>
+
+      <div class="form__row">
+        <div class="form__field">
+          <label class="form__label" for="codEmpresa">Cód. Empresa</label>
+          <input id="codEmpresa" class="form__input" formControlName="CodEmpresa" type="text" placeholder="Ej: 12093123" />
+        </div>
+        <div class="form__field">
+          <label class="form__label" for="codSucursal">Cód. Sucursal</label>
+          <input id="codSucursal" class="form__input" formControlName="CodSucursal" type="text" placeholder="Ej: 12332" />
+        </div>
+      </div>
+
+      <div class="form__row">
+        <div class="form__field">
+          <label class="form__label" for="diaCorte">Día de corte</label>
+          <input id="diaCorte" class="form__input" formControlName="DiaCorte" type="number" min="1" max="31" placeholder="Ej: 15" />
+        </div>
+        <div class="form__field">
+          <label class="form__label" for="diaEnvio">Día de envío txt</label>
+          <input id="diaEnvio" class="form__input" formControlName="DiaEnvioTxt" type="number" min="1" max="31" placeholder="Ej: 16" />
+        </div>
+      </div>
+
+      @if (error) {
+        <p class="form__error form__error--block">{{ error }}</p>
+      }
+
+      <div class="form__actions">
+        <button type="submit" class="btn btn--primary">Crear</button>
+        <a routerLink="/sellos" class="btn btn--secondary">Cancelar</a>
+      </div>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,71 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">{{ isEnable ? 'Habilitar contrato' : 'Deshabilitar contrato' }}</h2>
+    <a routerLink="/contratos" class="btn btn--ghost">Volver al listado</a>
+  </div>
+
+  <section class="section card">
+    @if (loading) {
+      <p class="msg-loading">Cargando…</p>
+    } @else if (error && !contrato) {
+      <p class="msg-error">{{ error }}</p>
+      <div class="btn-group">
+        <a routerLink="/contratos" class="btn btn--secondary">Volver al listado</a>
+      </div>
+    } @else if (contrato) {
+      <p>
+        {{ isEnable ? '¿Desea habilitar este contrato?' : '¿Está seguro de deshabilitar este contrato?' }}
+      </p>
+      <div class="dl-detail">
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">ID</span>
+          <span class="dl-detail__value">{{ contrato.IdContrato }}</span>
+        </div>
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">Cliente</span>
+          <span class="dl-detail__value">{{ clienteNombre(contrato.IdCliente) }}</span>
+        </div>
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">Tarjeta</span>
+          <span class="dl-detail__value">**** {{ tarjetaUltimos4(contrato.IdTarjeta) }}</span>
+        </div>
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">Producto</span>
+          <span class="dl-detail__value">
+            @if (lineas.length === 0) {
+              —
+            } @else if (lineas.length === 1) {
+              {{ productNombre(lineas[0].IdProducto) }}
+            } @else {
+              Múltiples
+            }
+          </span>
+        </div>
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">Monto</span>
+          <span class="dl-detail__value">{{ contrato.Monto }} {{ contrato.Moneda }}</span>
+        </div>
+        <div class="dl-detail__row">
+          <span class="dl-detail__term">Cuotas</span>
+          <span class="dl-detail__value">{{ contrato.CantidadCuotas }}</span>
+        </div>
+      </div>
+
+      @if (!isEnable) {
+        <div class="alert alert--warning" style="margin-top: 1rem;">
+          Al deshabilitar este contrato, todos los débitos pendientes asociados serán anulados automáticamente.
+        </div>
+      }
+
+      @if (error) {
+        <p class="form__error form__error--block">{{ error }}</p>
+      }
+      <div class="form__actions">
+        <button type="button" class="btn btn--danger" (click)="confirm()" [disabled]="saving">
+          {{ saving ? 'Guardando…' : (isEnable ? 'Habilitar' : 'Deshabilitar') }}
+        </button>
+        <a routerLink="/contratos" class="btn btn--secondary">Cancelar</a>
+      </div>
+    }
+  </section>
+</div>

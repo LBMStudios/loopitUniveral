@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install:*)",
+      "Bash(npm ls:*)",
+      "Bash(xargs grep:*)",
+      "Bash(cp -r \"C:/Dev/LoopIT/loopit-bundle/backend/public/browser/.\" \"C:/Dev/LoopIT/loopit-bundle/backend/public/\" && rm -rf \"C:/Dev/LoopIT/loopit-bundle/backend/public/browser\" && ls \"C:/Dev/LoopIT/loopit-bundle/backend/public/\")",
+      "Bash(find . -name *.sql -o -name *.db -o -name schema* -o -name migration*)",
+      "Bash(find /c/Dev/LoopIT -maxdepth 2 -type f -name *.sln -o -name *.csproj -o -name package.json -o -name angular.json)",
+      "Bash(cargo check:*)",
+      "Bash(npx tsc:*)",
+      "Bash(cargo build:*)",
+      "Bash(cargo test:*)",
+      "Bash(find C:/Dev/LoopIT -type f -name *cliente* -o -name *tarjeta*)"
+    ]
+  }
+}

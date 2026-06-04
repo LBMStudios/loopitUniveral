@@ -1,0 +1,85 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Contratos de Debito</h2>
+    <div class="btn-group">
+      <button type="button" class="btn btn--secondary" (click)="exportarExcel()" [disabled]="filteredContratos().length === 0">Exportar Excel</button>
+      <a routerLink="/contratos/create" class="btn btn--primary">Nuevo contrato</a>
+    </div>
+  </div>
+
+  <section class="section card">
+    @if (loading()) {
+      <p class="msg-loading">Cargando contratos...</p>
+    } @else if (error()) {
+      <p class="msg-error">Error al cargar contratos: {{ error() }}</p>
+      <div class="btn-group">
+        <a routerLink="/contratos" class="btn btn--secondary">Reintentar</a>
+      </div>
+    } @else if (contratos().length === 0) {
+      <p class="table__empty">No hay contratos. Cree uno para comenzar.</p>
+      <div class="btn-group">
+        <a routerLink="/contratos/create" class="btn btn--primary">Nuevo contrato</a>
+      </div>
+    } @else {
+      <div class="search-bar">
+        <input
+          class="form__input search-bar__input"
+          type="search"
+          placeholder="Buscar…"
+          [ngModel]="searchText()"
+          (ngModelChange)="searchText.set($event)"
+        />
+      </div>
+
+      @if (filteredContratos().length > 0) {
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Cliente</th>
+                <th>Tarjeta</th>
+                <th>Monto</th>
+                <th>Cuotas</th>
+                <th>Vigencia desde</th>
+                <th>Vigencia hasta</th>
+                <th>Activo</th>
+                <th>Voucher</th>
+                <th>Multi Voucher</th>
+                <th>Vendedora</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of filteredContratos(); track c.IdContrato) {
+                <tr>
+                  <td>{{ c.IdContrato }}</td>
+                  <td>{{ clienteNombre(c.IdCliente) }}</td>
+                  <td>**** {{ tarjetaUltimos4(c.IdTarjeta) }}</td>
+                  <td>{{ c.Monto | number:'1.2-2' }} {{ c.Moneda }}</td>
+                  <td>{{ c.CantidadCuotas }}</td>
+                  <td>{{ c.VigenciaDesde }}</td>
+                  <td>{{ c.VigenciaHasta || '—' }}</td>
+                  <td>{{ c.Activo ? 'Si' : 'No' }}</td>
+                  <td>{{ c.NroSocio || '—' }}</td>
+                  <td>{{ c.MultiVoucher ? 'Si' : 'No' }}</td>
+                  <td>{{ c.Vendedora || '—' }}</td>
+                  <td>
+                    <app-row-menu [actions]="[
+                      { label: 'Editar', routerLink: ['/contratos/edit', c.IdContrato] },
+                      c.Activo
+                        ? { label: 'Deshabilitar', routerLink: ['/contratos/disable', c.IdContrato] }
+                        : { label: 'Habilitar',    routerLink: ['/contratos/enable',  c.IdContrato] }
+                    ]" />
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="table__empty">Sin resultados para "{{ searchText() }}"</p>
+      }
+    }
+  </section>
+</div>

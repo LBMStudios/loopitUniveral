@@ -1,0 +1,11 @@
+pub mod adhesion_debito;
+pub mod archivo;
+pub mod cliente;
+pub mod cliente_tarjeta;
+pub mod contrato;
+pub mod debito;
+pub mod producto;
+pub mod resumen_debito;
+pub mod sello;
+pub mod tarjeta;
+pub mod usuario;

@@ -1,0 +1,59 @@
+<div class="page">
+  <div class="page__header">
+    <h2 class="page__title">Editar cliente</h2>
+    <a routerLink="/clientes-tarjetas" class="btn btn--ghost">Volver</a>
+  </div>
+
+  <section class="section card">
+    @if (loading) {
+      <p class="msg-loading">Cargando…</p>
+    } @else {
+      <form class="form" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class="form__field">
+          <label class="form__label" for="nombre">Nombre / Razón social</label>
+          <input id="nombre" class="form__input" formControlName="NombreRazonSocial" type="text" />
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="tipoDoc">Tipo de documento</label>
+          <select id="tipoDoc" class="form__select" formControlName="TipoDocumento">
+            <option value="CI">CI</option>
+            <option value="RUT">RUT</option>
+            <option value="Otro">Otro</option>
+          </select>
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="nroDoc">Número de documento <span class="form__label--optional">(opcional)</span></label>
+          <input id="nroDoc" class="form__input" formControlName="NumeroDocumento" type="text" />
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="email">Email</label>
+          <input id="email" class="form__input" formControlName="Email" type="email" />
+        </div>
+
+        <div class="form__field">
+          <label class="form__label" for="telefono">Teléfono <span class="form__label--optional">(opcional)</span></label>
+          <input id="telefono" class="form__input" formControlName="Telefono" type="text" />
+        </div>
+
+        <div class="form__field">
+          <label class="form__label form__label--checkbox">
+            <input class="form__checkbox" formControlName="Activo" type="checkbox" />
+            Activo
+          </label>
+        </div>
+
+        @if (error) {
+          <p class="form__error form__error--block">{{ error }}</p>
+        }
+
+        <div class="form__actions">
+          <button type="submit" class="btn btn--primary" [disabled]="form.invalid">Actualizar</button>
+          <a routerLink="/clientes-tarjetas" class="btn btn--secondary">Cancelar</a>
+        </div>
+      </form>
+    }
+  </section>
+</div>

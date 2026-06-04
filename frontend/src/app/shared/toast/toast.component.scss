@@ -1,0 +1,119 @@
+.toast-container {
+  position: fixed;
+  top: 24px;
+  right: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 420px;
+  width: calc(100% - 48px);
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  padding: 16px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.85); /* Slate 800 with transparency */
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+  color: #f8fafc;
+  animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  transition: all 0.25s ease;
+  overflow: hidden;
+  position: relative;
+
+  &--success {
+    border-left: 4px solid #10b981;
+    .toast__icon { color: #10b981; }
+  }
+
+  &--error {
+    border-left: 4px solid #ef4444;
+    .toast__icon { color: #ef4444; }
+  }
+
+  &--warning {
+    border-left: 4px solid #f59e0b;
+    .toast__icon { color: #f59e0b; }
+  }
+
+  &--info {
+    border-left: 4px solid #3b82f6;
+    .toast__icon { color: #3b82f6; }
+  }
+}
+
+.toast__icon {
+  flex-shrink: 0;
+  margin-right: 12px;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toast__content {
+  flex-grow: 1;
+  margin-right: 12px;
+}
+
+.toast__message {
+  margin: 0;
+  font-size: 0.925rem;
+  line-height: 1.5;
+  font-weight: 500;
+}
+
+.toast__actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 10px;
+}
+
+.toast__action-btn {
+  background: rgba(255, 255, 255, 0.1);
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  color: #f8fafc;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+
+  &:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+}
+
+.toast__close {
+  background: transparent;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 4px;
+  margin-top: -2px;
+  margin-right: -4px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+
+  &:hover {
+    color: #f1f5f9;
+    background: rgba(255, 255, 255, 0.08);
+  }
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateY(-12px) scale(0.95);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}

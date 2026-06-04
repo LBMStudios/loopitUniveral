@@ -1,0 +1,107 @@
+@use 'variables' as *;
+
+.form {
+  max-width: 28rem;
+}
+
+.form__field {
+  margin-bottom: $spacing-4;
+}
+
+.form__label {
+  display: block;
+  margin-bottom: $spacing-2;
+  font-size: $font-size-sm;
+  font-weight: $font-weight-medium;
+  color: $color-text;
+}
+
+.form__label--checkbox {
+  display: flex;
+  align-items: center;
+  gap: $spacing-2;
+  margin-bottom: 0;
+  cursor: pointer;
+  font-weight: 400;
+}
+
+.form__input,
+.form__select {
+  width: 100%;
+  max-width: 20rem;
+  padding: $spacing-2 $spacing-3;
+  font-family: inherit;
+  font-size: $font-size-base;
+  line-height: 1.5;
+  color: $color-text;
+  background-color: $color-surface;
+  border: $border-width solid $border-color;
+  border-radius: $radius-md;
+  transition: border-color 0.15s, box-shadow 0.15s;
+
+  &::placeholder {
+    color: $color-neutral-400;
+  }
+
+  &:focus {
+    outline: none;
+    border-color: $color-primary;
+    box-shadow: 0 0 0 3px $color-primary-muted;
+  }
+
+  &.ng-invalid.ng-touched {
+    border-color: $color-error;
+  }
+}
+
+.form__select {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2371717a' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right $spacing-3 center;
+  padding-right: 2rem;
+}
+
+.form__checkbox {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+  accent-color: $color-primary;
+  cursor: pointer;
+}
+
+.form__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-3;
+
+  .form__field {
+    flex: 1;
+    min-width: 12rem;
+  }
+}
+
+.form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: $spacing-2;
+  align-items: center;
+  margin-top: $spacing-5;
+  padding-top: $spacing-4;
+  border-top: $border-width solid $border-color;
+}
+
+.form__error {
+  margin: $spacing-2 0 0;
+  font-size: $font-size-sm;
+  color: $color-error;
+  font-weight: $font-weight-medium;
+}
+
+.form__error--block {
+  margin-bottom: $spacing-4;
+  padding: $spacing-3;
+  background-color: $color-error-bg;
+  border: $border-width solid $color-error;
+  border-radius: $radius-md;
+}

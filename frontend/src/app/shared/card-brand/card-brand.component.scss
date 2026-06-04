@@ -1,0 +1,54 @@
+.card-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+
+  &--visa {
+    background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+    color: #ffffff;
+    border: 1px solid rgba(59, 130, 246, 0.2);
+  }
+
+  &--mastercard {
+    background: linear-gradient(135deg, #ea580c, #f97316);
+    color: #ffffff;
+    border: 1px solid rgba(249, 115, 22, 0.2);
+  }
+
+  &--amex {
+    background: linear-gradient(135deg, #0891b2, #06b6d4);
+    color: #ffffff;
+    border: 1px solid rgba(6, 182, 212, 0.2);
+  }
+
+  &--oca {
+    background: linear-gradient(135deg, #6d28d9, #8b5cf6);
+    color: #ffffff;
+    border: 1px solid rgba(139, 92, 246, 0.2);
+  }
+
+  &--cabal {
+    background: linear-gradient(135deg, #059669, #10b981);
+    color: #ffffff;
+    border: 1px solid rgba(16, 185, 129, 0.2);
+  }
+
+  &--diners {
+    background: linear-gradient(135deg, #0f172a, #334155);
+    color: #ffffff;
+    border: 1px solid rgba(51, 65, 85, 0.2);
+  }
+
+  &--unknown {
+    background: linear-gradient(135deg, #475569, #64748b);
+    color: #ffffff;
+    border: 1px solid rgba(100, 116, 139, 0.2);
+  }
+}
